@@ -1,0 +1,1579 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>小学三年生 音楽「雪の踊り」アプリ</title>
+<style>
+  :root{
+    --bg:#eaf4fb; --bg2:#dceef9; --card:#ffffff; --card2:#f2f9fd;
+    --ink:#173a56; --ink2:#4a6b84; --line:#c9dfee;
+    --navy:#14456e; --sky:#3d9bd6; --sky-soft:#d8eefb;
+    --gold:#e8a91c; --coral:#e85d4f; --cyan:#1597b8; --wood:#c96f2e; --violet:#7a5fc0;
+    --play:#1d8a5f; --play-ink:#ffffff;
+    --shadow:0 6px 22px rgba(20,69,110,.13);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a1c30; --bg2:#0d2742; --card:#122c47; --card2:#16334f;
+      --ink:#eaf5fd; --ink2:#a9c6db; --line:#274a68;
+      --navy:#bfe2f7; --sky:#5db6e8; --sky-soft:#1a3d5c;
+      --shadow:0 6px 22px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Zen Maru Gothic","Yu Gothic UI","Yu Gothic",system-ui,sans-serif;
+    background:linear-gradient(180deg,var(--bg2),var(--bg) 340px);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-tap-highlight-color:transparent;
+  }
+  #snow{position:fixed; inset:0; pointer-events:none; z-index:0}
+  .wrap{position:relative; z-index:1; max-width:1060px; margin:0 auto; padding:14px 14px 40px}
+  button{font-family:inherit; cursor:pointer; min-height:40px}
+  button:focus-visible, input:focus-visible{outline:3px solid var(--sky); outline-offset:2px}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative; overflow:hidden; border-radius:26px; color:#fff;
+    background:linear-gradient(160deg,#1a5a8f 0%,#2c7fb8 55%,#63b3dd 100%);
+    box-shadow:var(--shadow); padding:22px 22px 54px;
+  }
+  .hero h1{
+    font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Zen Maru Gothic","Yu Gothic UI","Yu Gothic",system-ui,sans-serif; font-weight:900;
+    font-size:clamp(30px,6vw,46px); margin:0; letter-spacing:.04em;
+    text-shadow:0 2px 14px rgba(10,50,85,.45);
+  }
+  .hero .sub{margin:6px 0 0; font-size:clamp(14px,2.6vw,17px); font-weight:700; opacity:.95}
+  .hero .flake{position:absolute; opacity:.85; animation:drift 7s ease-in-out infinite alternate}
+  @keyframes drift{from{transform:translateY(-4px) rotate(-6deg)}to{transform:translateY(8px) rotate(8deg)}}
+  @media (prefers-reduced-motion: reduce){ .hero .flake{animation:none} }
+  .hills{position:absolute; left:0; right:0; bottom:-2px; width:100%; height:52px; display:block}
+  .tempo{
+    position:relative; z-index:2; margin-top:16px; display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px;
+    background:rgba(255,255,255,.22); border:1.5px solid rgba(255,255,255,.45);
+    border-radius:16px; padding:10px 14px; max-width:520px;
+  }
+  .tempo label{font-weight:800; font-size:14px}
+  .tempo input[type=range]{flex:1 1 150px; accent-color:#ffd34d; height:32px}
+  .tempo .bpm{font-weight:800; font-size:15px; min-width:86px}
+  .tempo .hint{flex-basis:100%; font-size:12.5px; opacity:.92; margin:0}
+
+  /* ---------- sticky control bar ---------- */
+  .bar{
+    position:sticky; top:8px; z-index:20; margin-top:14px;
+    background:var(--card); border:1.5px solid var(--line); border-radius:20px;
+    box-shadow:var(--shadow); padding:10px;
+    display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+  }
+  .tabs{display:flex; gap:8px; flex:1 1 300px}
+  .tab{
+    flex:1; border:2px solid var(--line); background:var(--card2); color:var(--ink2);
+    border-radius:14px; font-size:16px; font-weight:800; padding:10px 6px; line-height:1.25;
+  }
+  .tab .num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:24px; height:24px; border-radius:50%; margin-right:6px;
+    background:var(--sky-soft); color:var(--navy); font-size:14px; vertical-align:-5px;
+  }
+  .tab[aria-selected="true"]{background:var(--navy); border-color:var(--navy); color:#fff}
+  @media (prefers-color-scheme: dark){ .tab[aria-selected="true"]{background:#2c7fb8; border-color:#2c7fb8} }
+  .tab[aria-selected="true"] .num{background:#ffd34d; color:#5a3d00}
+  .transport{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+  .playbtn{
+    border:none; border-radius:14px; padding:11px 20px; font-size:17px; font-weight:800;
+    background:var(--play); color:var(--play-ink); box-shadow:0 4px 14px rgba(29,138,95,.35);
+  }
+  .playbtn.playing{background:var(--coral); box-shadow:0 4px 14px rgba(232,93,79,.35)}
+  .fullbtn{
+    border:2px solid var(--violet); background:transparent; color:var(--violet);
+    border-radius:14px; padding:9px 16px; font-size:15px; font-weight:800;
+  }
+  @media (prefers-color-scheme: dark){ .fullbtn{color:#c4b2f2} }
+  .status{
+    flex-basis:100%; display:flex; align-items:center; gap:10px;
+    font-size:14px; font-weight:700; color:var(--ink2); min-height:24px;
+  }
+  .beats{display:inline-flex; gap:5px}
+  .beats i{width:11px; height:11px; border-radius:50%; background:var(--line); display:block; transition:background .1s, transform .1s}
+  .beats i.on{background:var(--sky); transform:scale(1.35)}
+
+  /* ---------- panels ---------- */
+  .panel{margin-top:16px; background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px}
+  .panel[hidden]{display:none}
+  .panel h2{font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Zen Maru Gothic","Yu Gothic UI","Yu Gothic",system-ui,sans-serif; font-size:clamp(20px,4vw,26px); margin:0 0 4px}
+  .panel .lead{margin:0 0 16px; color:var(--ink2); font-weight:700; font-size:14.5px; line-height:1.6}
+  .step-label{display:flex; align-items:center; gap:8px; font-weight:800; font-size:16px; margin:20px 0 10px}
+  .step-label:first-of-type{margin-top:4px}
+  .step-label .n{
+    width:26px; height:26px; border-radius:50%; background:var(--sky); color:#fff;
+    display:inline-flex; align-items:center; justify-content:center; font-size:15px; flex:none;
+  }
+
+  /* presets */
+  .presets{display:flex; flex-wrap:wrap; gap:8px}
+  .presets.spaced{margin-bottom:12px}
+  .preset{
+    border:2px dashed var(--sky); background:var(--card2); color:var(--navy);
+    border-radius:999px; padding:8px 16px; font-size:14.5px; font-weight:800;
+  }
+  .preset:active{transform:scale(.97)}
+
+  /* intro length */
+  .len-row{
+    display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px;
+    background:var(--card2); border:1.5px solid var(--line);
+    border-radius:16px; padding:12px 14px;
+  }
+  .len-label{font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Zen Maru Gothic","Yu Gothic UI","Yu Gothic",system-ui,sans-serif; font-weight:900; font-size:17px}
+  .len-row .chip{font-size:16px; padding:9px 22px; min-height:44px}
+  .len-note{flex-basis:100%; margin:0; font-size:13px; font-weight:700; color:var(--ink2); line-height:1.55}
+
+  /* timeline */
+  .timeline{margin-top:6px; border:1.5px solid var(--line); border-radius:16px; padding:12px; background:var(--card2)}
+  .tl-head,.tl-row{display:grid; grid-template-columns:118px repeat(4,1fr); gap:6px; align-items:center}
+  .tl-head{font-size:12.5px; font-weight:800; color:var(--ink2); text-align:center; margin-bottom:6px}
+  .tl-head .barcell{padding:3px 0; border-radius:8px}
+  .tl-head .barcell.now{background:var(--sky); color:#fff}
+  .tl-row{margin-top:6px}
+  .tl-name{font-size:13.5px; font-weight:800; display:flex; align-items:center; gap:6px; white-space:nowrap}
+  .tl-name .dot{width:12px; height:12px; border-radius:50%; flex:none}
+  .tl-how{margin:0 0 10px; font-size:14px; font-weight:800; color:var(--ink2); line-height:1.6}
+  .tl-cell{height:46px; min-height:46px; border-radius:10px; padding:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:900; color:var(--ink2);
+    border:2px dashed color-mix(in srgb, var(--c) 65%, var(--line));
+    background:repeating-linear-gradient(45deg,
+      color-mix(in srgb, var(--c) 20%, var(--card)) 0 6px, var(--card) 6px 12px)}
+  .tl-cell.on{color:var(--on-ink,#fff); border:2px solid color-mix(in srgb, var(--c) 78%, #000)}
+  .tl-cell:active{filter:brightness(1.12); transform:scale(.97)}
+  .tl-cell.now{box-shadow:inset 0 0 0 3px rgba(255,255,255,.85), 0 0 0 2px var(--sky)}
+  .tl-chunk + .tl-chunk{margin-top:16px}
+  .tl-chunk-label{font-size:12.5px; font-weight:900; color:var(--navy); margin-bottom:2px}
+  .tl-legend{display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:10px;
+    font-size:12.5px; font-weight:800; color:var(--ink2)}
+  .tl-legend .sw{display:inline-flex; align-items:center; justify-content:center;
+    width:38px; height:20px; border-radius:6px; margin-right:6px; vertical-align:-4px;
+    font-size:11px; font-weight:900}
+  .tl-legend .sw.on{background:var(--sky); color:#fff}
+  .tl-legend .sw.rest{border:1.5px dashed var(--sky); color:var(--ink2);
+    background:repeating-linear-gradient(45deg,var(--sky-soft) 0 5px,var(--card) 5px 10px)}
+  .tl-note{margin:8px 0 0; font-size:13px; font-weight:700; color:var(--ink2); line-height:1.55}
+  .tl-end{text-align:center; font-size:13px; font-weight:800; color:var(--violet); margin-top:10px}
+  @media (prefers-color-scheme: dark){ .tl-end{color:#c4b2f2} }
+
+  /* instrument cards */
+  .inst-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px}
+  @media (max-width:760px){ .inst-grid{grid-template-columns:1fr} }
+  .inst{
+    border:2px solid var(--line); border-radius:18px; padding:14px; background:var(--card);
+    transition:box-shadow .15s, border-color .15s;
+  }
+  .inst.sounding{border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent), var(--shadow)}
+  .inst-head{display:flex; align-items:center; gap:12px}
+  .inst-icon{
+    width:62px; height:62px; flex:none; border-radius:16px; border:none; padding:6px;
+    background:color-mix(in srgb, var(--accent) 14%, var(--card));
+    display:flex; align-items:center; justify-content:center;
+  }
+  .inst-icon svg{width:100%; height:100%}
+  .inst-pattern{margin-top:10px; font-size:13.5px; font-weight:800; color:var(--ink2)}
+  .inst-name{font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Zen Maru Gothic","Yu Gothic UI","Yu Gothic",system-ui,sans-serif; font-size:20px; font-weight:900; line-height:1.2}
+  .inst-desc{font-size:12.5px; color:var(--ink2); font-weight:700; margin-top:2px; line-height:1.45}
+  .try{margin-left:auto; flex:none; border:2px solid var(--accent); color:var(--accent); background:transparent;
+    border-radius:999px; padding:6px 13px; font-weight:800; font-size:13.5px}
+  .score-strip{margin-top:12px; background:var(--card2); border:1.5px dashed var(--line); border-radius:14px; padding:9px 11px}
+  .score-strip .ss-label{font-size:11.5px; font-weight:800; color:var(--ink2); margin-bottom:6px}
+  .score-notes{display:flex; flex-wrap:wrap; align-items:center; gap:5px}
+  .score-note{
+    background:var(--card); border:2px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+    border-radius:10px; padding:3px 9px; font-weight:900; font-size:15px; line-height:1.25; text-align:center;
+  }
+  .score-note small{display:block; font-size:10px; font-weight:800; color:var(--ink2)}
+  .score-bar{font-weight:900; color:var(--ink2); font-size:16px}
+  .score-repeat{font-size:12px; font-weight:800; color:var(--ink2); margin-left:2px}
+  .chips{display:flex; flex-wrap:wrap; gap:6px}
+  .chip{
+    border:2px solid var(--line); background:var(--card2); color:var(--ink);
+    border-radius:999px; padding:7px 13px; font-size:14px; font-weight:800; min-height:38px;
+  }
+  .chip[aria-pressed="true"]{background:var(--accent,var(--sky)); border-color:var(--accent,var(--sky)); color:#fff}
+  .chip.small{padding:6px 11px; font-size:13px}
+
+  /* melody */
+  .notes{display:flex; flex-wrap:wrap; gap:8px}
+  .note-chip{
+    border:2.5px solid var(--line); background:var(--card2); color:var(--ink2);
+    border-radius:16px; padding:8px 4px 7px; width:74px; text-align:center; line-height:1.15;
+  }
+  .note-chip .nm{display:block; font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Zen Maru Gothic","Yu Gothic UI","Yu Gothic",system-ui,sans-serif; font-size:20px; font-weight:900}
+  .note-chip .sub{display:block; font-size:10.5px; font-weight:800; margin-top:1px}
+  .note-chip[aria-pressed="true"]{background:var(--nc); border-color:var(--nc); color:#fff; box-shadow:0 4px 12px color-mix(in srgb, var(--nc) 45%, transparent)}
+  .note-chip[aria-pressed="false"]{opacity:.55}
+  .grid-system{margin-top:12px; border:1.5px solid var(--line); border-radius:16px; padding:10px; background:var(--card2); overflow:hidden}
+  .grid-group-label{font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Zen Maru Gothic","Yu Gothic UI","Yu Gothic",system-ui,sans-serif; font-weight:900; font-size:16px; color:var(--navy); margin:18px 0 2px}
+  .grid-group-label:first-child{margin-top:4px}
+  .grid-head,.grid-row{display:grid; grid-template-columns:52px repeat(4,1fr); gap:5px; align-items:center}
+  .grid-head{font-size:11.5px; font-weight:800; color:var(--ink2); text-align:center; margin-bottom:5px}
+  .grid-head .barlab{grid-column:span 2; background:var(--sky-soft); border-radius:7px; padding:2px 0; color:var(--navy)}
+  .grid-row{margin-top:4px}
+  .row-lab{font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Zen Maru Gothic","Yu Gothic UI","Yu Gothic",system-ui,sans-serif; font-weight:900; font-size:15px; text-align:center; color:var(--nc)}
+  .cell{
+    height:40px; border:1.5px solid var(--line); border-radius:10px; background:var(--card);
+    font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Zen Maru Gothic","Yu Gothic UI","Yu Gothic",system-ui,sans-serif; font-weight:900; font-size:15px; color:#fff; padding:0;
+    position:relative;
+  }
+  .beat-cell{display:flex; gap:3px; min-width:0}
+  .beat-cell.bar-start{margin-left:7px}
+  .grid-head .barlab:last-child{margin-left:7px}
+  .cell{flex:1; min-width:0}
+  .cell.rest{display:flex; align-items:center; justify-content:center; background:var(--sky-soft); color:var(--ink2); border-style:dashed; font-size:14px}
+  /* まとまりの最後の拍: 休みでも音でもいいところを点線で示す */
+  .cell.last{border-style:dashed}
+  .cell.last.sel{border-style:solid}
+  .last-beat-hint{margin:0 0 10px; font-size:14px; font-weight:800; color:var(--ink2); line-height:1.6}
+  .cell.sel{background:var(--nc); border-color:var(--nc); box-shadow:0 3px 9px color-mix(in srgb, var(--nc) 45%, transparent)}
+  .cell.now{box-shadow:inset 0 0 0 3px var(--sky)}
+  .cell.sel.now{box-shadow:inset 0 0 0 3px #fff, 0 0 0 2px var(--sky)}
+  .tools{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; align-items:center}
+  .tool{
+    border:2px solid var(--line); background:var(--card2); color:var(--ink);
+    border-radius:999px; padding:8px 16px; font-size:14.5px; font-weight:800;
+  }
+  .tool.primary{border-color:var(--violet); color:var(--violet)}
+  @media (prefers-color-scheme: dark){ .tool.primary{color:#c4b2f2} }
+  .switch{
+    margin-left:auto; display:inline-flex; align-items:center; gap:9px;
+    border:2px solid var(--line); background:var(--card2); border-radius:999px;
+    padding:7px 8px 7px 15px; font-size:14.5px; font-weight:800; color:var(--ink);
+  }
+  .switch .track{width:46px; height:26px; border-radius:999px; background:var(--line); position:relative; flex:none; transition:background .15s}
+  .switch .track::after{content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:left .15s; box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .switch[aria-checked="true"] .track{background:var(--play)}
+  .switch[aria-checked="true"] .track::after{left:23px}
+
+  .tips{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:18px}
+  @media (max-width:760px){ .tips{grid-template-columns:1fr} }
+  .tip{background:var(--card2); border:1.5px solid var(--line); border-radius:16px; padding:12px 14px}
+  .tip b{display:block; font-size:14.5px; margin-bottom:3px}
+  .tip p{margin:0; font-size:13px; line-height:1.6; color:var(--ink2); font-weight:700}
+  .next-row{display:flex; justify-content:flex-end; margin-top:18px}
+  .nextbtn{
+    border:none; border-radius:14px; padding:12px 22px; font-size:16px; font-weight:800;
+    background:var(--sky); color:#fff; box-shadow:0 4px 14px rgba(61,155,214,.35);
+  }
+  footer{margin-top:18px; text-align:center; color:var(--ink2); font-size:13px; font-weight:700; line-height:1.7; padding:0 8px}
+  @media (max-width:560px){
+    .wrap{padding:10px 10px 34px}
+    .panel{padding:14px 12px}
+    .tl-head,.tl-row{grid-template-columns:106px repeat(4,1fr)}
+    .tl-name{font-size:11.5px}
+    .hero .flake:nth-of-type(2),.hero .flake:nth-of-type(3){display:none}
+    .playbtn{font-size:15.5px;padding:11px 10px;white-space:nowrap}
+    .fullbtn{white-space:nowrap}
+    .note-chip{width:calc(33.333% - 6px); min-width:56px}
+    .grid-head,.grid-row{grid-template-columns:40px repeat(4,1fr); gap:3px}
+    .beat-cell.bar-start{margin-left:4px}
+    .grid-head .barlab:last-child{margin-left:4px}
+    .grid-system{padding:8px}
+    .cell{height:38px; font-size:13px; border-radius:8px}
+    .row-lab{font-size:13px}
+    .switch{margin-left:0}
+    .playbtn{flex:1}
+    .fullbtn{flex:1}
+  }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+
+  <header class="hero">
+    <svg class="flake" style="top:14px;right:26px" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v20M4 6l16 12M20 6L4 18M12 2l-3 3m3-3 3 3M12 22l-3-3m3 3 3-3"/></svg>
+    <svg class="flake" style="top:64px;right:96px;animation-delay:-3s" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#dff2fd" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M4 6l16 12M20 6L4 18"/></svg>
+    <svg class="flake" style="top:20px;right:170px;animation-delay:-5s" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dff2fd" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M4 6l16 12M20 6L4 18"/></svg>
+    <h1>雪の踊り</h1>
+    <p class="sub">イントロと旋律を作って、音で聞いてみよう</p>
+    <div class="tempo">
+      <label for="tempo">速さ</label>
+      <span aria-hidden="true">ゆっくり</span>
+      <input type="range" id="tempo" min="66" max="132" step="2" value="96" aria-label="曲の速さ">
+      <span aria-hidden="true">はやい</span>
+      <span class="bpm" id="bpm">♩＝96</span>
+      <p class="hint">小節のマスをタッチして、鳴らすところを選んでみてね。</p>
+    </div>
+    <svg class="hills" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,42 Q180,8 380,34 T760,30 T1000,40 L1000,60 L0,60 Z" fill="#ffffff" opacity=".92"/>
+      <path d="M0,52 Q260,26 520,46 T1000,48 L1000,60 L0,60 Z" fill="#ffffff"/>
+    </svg>
+  </header>
+
+  <div class="bar">
+    <div class="tabs" role="tablist" aria-label="作るものを選ぶ">
+      <button class="tab" id="tab-intro" role="tab" aria-selected="true" aria-controls="panel-intro"><span class="num">1</span>イントロ作り</button>
+      <button class="tab" id="tab-melody" role="tab" aria-selected="false" aria-controls="panel-melody"><span class="num">2</span>旋律作り</button>
+    </div>
+    <div class="transport">
+      <button class="playbtn" id="playBtn">▶ イントロを聞く</button>
+      <button class="fullbtn" id="fullBtn">通して聞く</button>
+    </div>
+    <div class="status" aria-live="polite">
+      <span class="beats" id="beats" aria-hidden="true"><i></i><i></i></span>
+      <span id="statusText">小節のマスをタッチして、鳴らすところを選んでみよう。</span>
+    </div>
+  </div>
+
+  <!-- ============ 1. INTRO ============ -->
+  <section class="panel" id="panel-intro" role="tabpanel" aria-labelledby="tab-intro">
+    <h2>1. イントロを作ろう</h2>
+    <p class="lead">2/4拍子の伴奏です。楽譜の音とリズムは決まっているので、工夫するのは「イントロの長さ」と「鳴らす小節」です。図の小節をタッチして選んでね。</p>
+
+    <div class="step-label"><span class="n">あ</span>イントロの長さを選ぶ</div>
+    <div class="len-row" id="introLen"></div>
+
+    <div class="step-label"><span class="n">い</span>アイデアを聞いてみる</div>
+    <div class="presets" id="presets"></div>
+
+    <div class="step-label"><span class="n">う</span>小節をタッチして、鳴らすところを選ぼう</div>
+    <p class="tl-how">マスをタッチすると「鳴る／休む」が変わるよ。鉄琴とトライアングルは、2小節まとめて変わるよ。</p>
+    <div class="timeline" id="timeline" aria-label="小節をタッチして鳴らすところを選ぶ図"></div>
+    <div class="tl-end">↓ ここから歌・旋律が入るよ ↓</div>
+
+    <div class="step-label"><span class="n">え</span>楽器の音を聞いてみる</div>
+    <div class="inst-grid" id="instGrid"></div>
+
+    <div class="next-row">
+      <button class="nextbtn" id="toMelody">できたら 2. 旋律作りへ →</button>
+    </div>
+  </section>
+
+  <!-- ============ 2. MELODY ============ -->
+  <section class="panel" id="panel-melody" role="tabpanel" aria-labelledby="tab-melody" hidden>
+    <h2>2. 旋律を作ろう</h2>
+    <p class="lead">「雪のおどり」で使われているレ・ミ・ファ・ソ・ラ・高いレの6音で、2/4拍子の旋律を作ります。長さは4小節／8小節から選べます。4小節のまとまりの最後の拍は、休んでも音を入れてもいいよ。8小節はそのまとまりを2つつなげます。決まった伴奏と一緒に聞けます。</p>
+
+    <div class="step-label"><span class="n">あ</span>旋律の長さを選ぶ</div>
+    <div class="len-row" id="melodyLen"></div>
+
+    <div class="step-label"><span class="n">い</span>使える音を選ぶ</div>
+    <div class="presets spaced" id="notePresets"></div>
+    <div class="notes" id="noteChips"></div>
+
+    <div class="step-label"><span class="n">う</span>音を置く（もう一度タップすると休み）</div>
+    <div class="presets spaced" id="rhythmTools"></div>
+    <p class="last-beat-hint" id="lastBeatHint"></p>
+    <div id="melodyGrid"></div>
+
+    <div class="tools">
+      <button class="tool primary" id="genBtn">雪みたいにおまかせ</button>
+      <button class="tool" id="clearBtn">ぜんぶ休みにする</button>
+      <button class="switch" id="accSwitch" role="switch" aria-checked="true">伴奏も鳴らす<span class="track" aria-hidden="true"></span></button>
+    </div>
+
+    <div class="tips">
+      <div class="tip"><b>くり返す</b><p>同じ音や同じ動きをくり返すと、覚えやすい旋律になります。</p></div>
+      <div class="tip"><b>雪みたいに動く</b><p>少しずつ上がったり下がったりすると、雪が舞う感じになります。慣れたら八分音符2つも使ってみよう。</p></div>
+      <div class="tip"><b>最後の拍</b><p>まとまりの最後の拍は、休んでも音を入れてもいいよ。休むと次のまとまりや次の人へつなげやすく、音を入れると最後まで歌う感じになります。終わりの音を「レ」にすると落ち着いて終わります。</p></div>
+    </div>
+
+    <div class="next-row">
+      <button class="nextbtn" id="fullBtn2">イントロから通して聞く ▶</button>
+    </div>
+  </section>
+
+  <footer>
+    音が出ないときは、端末の音量とマナーモードを確かめてね。<br>
+    イヤホンやスピーカーで聞くと、楽器の違いがよく分かります。
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ================= data ================= */
+/* Fixed accompaniment from the textbook score (2/4; a 4-bar pattern,
+   played once for a 4-bar intro and twice for an 8-bar intro).
+   Only the intro length, entry bar, layering and dynamics are up to
+   the children. The glockenspiel part is a 2-bar set
+   (レ・ラ | ラ・ソ・ラ), so it can only enter at the head of a set:
+   bar 1 or 3 in a 4-bar intro, bar 1, 3, 5 or 7 in an 8-bar intro. */
+var FREQ = { D4:293.66, G4:392.00, A4:440.00, D5:587.33 };
+
+var INSTRUMENTS = [
+  { id:"triangle", name:"トライアングル", color:"#e8a91c",
+    desc:"2小節に1回打って、長く響かせるよ",
+    score:[{t:"ずーん",s:"2小節響く"},{bar:true},{t:"ずーん",s:"2小節響く"}] },
+  { id:"bell", name:"鈴", color:"#e85d4f",
+    desc:"毎拍「しん しん」と打つよ",
+    score:[{t:"しん",s:"四分音符"},{t:"しん",s:"四分音符"}],
+    scoreRepeat:"毎小節くり返す" },
+  { id:"glock", name:"鉄琴", color:"#1597b8",
+    desc:"「レ・ラ｜ラ・ソ・ラ」の2小節で1セットだよ",
+    score:[{t:"レ↑",s:"四分"},{t:"ラ",s:"四分"},{bar:true},{t:"ラ",s:"八分"},{t:"ソ",s:"八分"},{t:"ラ",s:"四分"}],
+    scoreRepeat:"この2小節をくり返す" },
+  { id:"xylo", name:"木琴", color:"#c96f2e",
+    desc:"低いレとラを同時に打つよ。「こん、こ こ」をくり返すよ",
+    score:[{t:"レ＋ラ",s:"四分・同時"},{t:"レ＋ラ",s:"八分・同時"},{t:"レ＋ラ",s:"八分・同時"}],
+    scoreRepeat:"毎小節くり返す" }
+];
+
+var ICONS = {
+  triangle:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8 L56 50 L10 50" fill="none" stroke="#e8a91c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><line x1="44" y1="14" x2="54" y2="34" stroke="#8a5a10" stroke-width="4" stroke-linecap="round"/><circle cx="55" cy="37" r="4" fill="#8a5a10"/><path d="M14 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffd34d"/></svg>',
+  bell:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 46 Q32 30 50 46" fill="none" stroke="#9c4a2f" stroke-width="6" stroke-linecap="round"/><g fill="#f2b33d" stroke="#c07f14" stroke-width="2"><circle cx="15" cy="44" r="8"/><circle cx="27" cy="37" r="8"/><circle cx="40" cy="37" r="8"/><circle cx="51" cy="44" r="8"/></g><g stroke="#8a5a10" stroke-width="2.4" stroke-linecap="round"><path d="M10 47h10M22 40h10M35 40h10M46 47h10"/></g><path d="M50 8l1.6 4 4 1.6-4 1.6L50 19l-1.6-3.8-4-1.6 4-1.6z" fill="#ffd34d"/></svg>',
+  glock:'<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#0f6e88" stroke-width="1.6"><rect x="6" y="14" width="10" height="38" rx="3" fill="#7fd4ec"/><rect x="19" y="14" width="10" height="34" rx="3" fill="#54bfe0"/><rect x="32" y="14" width="10" height="30" rx="3" fill="#2ea6cc"/><rect x="45" y="14" width="10" height="26" rx="3" fill="#1597b8"/></g><g fill="#eaf7fc"><circle cx="11" cy="20" r="2.4"/><circle cx="24" cy="20" r="2.4"/><circle cx="37" cy="20" r="2.4"/><circle cx="50" cy="20" r="2.4"/></g><line x1="40" y1="4" x2="50" y2="22" stroke="#8a5a10" stroke-width="3.6" stroke-linecap="round"/><circle cx="39" cy="4" r="4.4" fill="#e85d4f"/></svg>',
+  xylo:'<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#8a4d16" stroke-width="1.6"><rect x="6" y="16" width="10" height="36" rx="3" fill="#e8a05c"/><rect x="19" y="16" width="10" height="32" rx="3" fill="#dd8a3e"/><rect x="32" y="16" width="10" height="28" rx="3" fill="#d1762a"/><rect x="45" y="16" width="10" height="24" rx="3" fill="#c96f2e"/></g><g fill="#7a3f0e"><circle cx="11" cy="22" r="2.4"/><circle cx="24" cy="22" r="2.4"/><circle cx="37" cy="22" r="2.4"/><circle cx="50" cy="22" r="2.4"/></g><line x1="18" y1="4" x2="24" y2="24" stroke="#8a5a10" stroke-width="3.6" stroke-linecap="round"/><circle cx="17" cy="4" r="4.4" fill="#3d9bd6"/><line x1="46" y1="4" x2="40" y2="24" stroke="#8a5a10" stroke-width="3.6" stroke-linecap="round"/><circle cx="47" cy="4" r="4.4" fill="#3d9bd6"/></svg>'
+};
+
+var NOTES = [
+  { id:"D4", name:"レ",   sub:"ひくい", freq:293.66, color:"#1d9e75" },
+  { id:"E4", name:"ミ",   sub:"",       freq:329.63, color:"#5da32e" },
+  { id:"F4", name:"ファ", sub:"",       freq:349.23, color:"#c9a227" },
+  { id:"G4", name:"ソ",   sub:"",       freq:392.00, color:"#e07b2a" },
+  { id:"A4", name:"ラ",   sub:"",       freq:440.00, color:"#d94f70" },
+  { id:"D5", name:"レ↑",  sub:"たかい", freq:587.33, color:"#7a5fc0" }
+];
+var NOTE_PRESETS = [
+  { id:"all",      label:"ぜんぶ（レ〜高いレ）",        notes:["D4","E4","F4","G4","A4","D5"] },
+  { id:"keyboard", label:"鍵盤ハーモニカ（レ〜ラ）",    notes:["D4","E4","F4","G4","A4"] },
+  { id:"recorder", label:"リコーダー（ソ・ラ・高いレ）", notes:["G4","A4","D5"] }
+];
+function noteById(id){ for(var i=0;i<NOTES.length;i++) if(NOTES[i].id===id) return NOTES[i]; return null; }
+
+/* ================= state ================= */
+function q(id){ return { type:"quarter", note:id }; }
+var state = {
+  mode:"intro",
+  introBars:4,
+  tempo:96,
+  accomp:true,
+  rhythmTool:"quarter",
+  inst:{
+    triangle:{ entry:1, dyn:1, mode:"always" },
+    bell:    { entry:1, dyn:0, mode:"always" },
+    glock:   { entry:3, dyn:1, mode:"always" },
+    xylo:    { entry:2, dyn:1, mode:"always" }
+  },
+  allowed:{ D4:true, E4:true, F4:true, G4:true, A4:true, D5:true },
+  /* Melody length is chosen separately from the intro length.
+     Always stored as 16 beats (2/4 x 8 bars = two 4-bar phrases);
+     melodyBars says how much of it is in use. The last beat of each
+     phrase (beats 8 and 16) starts as a rest, but a note can be
+     placed there too: a quarter note, or an eighth note + rest
+     (the second eighth of that beat always rests).
+     Keeping the second half stored means 8 -> 4 -> 8 bars brings the
+     second half back as it was. melodySecondReady is false until the
+     second half has been created (first switch to 8 bars copies the
+     first half into it). */
+  melodyBars:4,
+  melodySecondReady:false,
+  melody:[q("D4"),q("F4"), q("A4"),q("G4"), q("F4"),q("E4"), q("D4"),null,
+          null,null,null,null,null,null,null,null]
+};
+var DYN = [0.55, 1, 1.45]; /* お手本ごとの音の大きさのバランス */
+
+var PRESETS = [
+  { id:"shizuka", label:"静かに降りはじめる", apply:function(){
+      state.inst = {
+        bell:{entry:1,dyn:0,mode:"always"}, xylo:{entry:3,dyn:1,mode:"always"},
+        triangle:{entry:3,dyn:0,mode:"always"}, glock:{entry:3,dyn:1,mode:"always"} };
+  }},
+  { id:"dandan", label:"だんだんにぎやか", apply:function(){
+      state.inst = {
+        xylo:{entry:1,dyn:1,mode:"always"}, bell:{entry:2,dyn:1,mode:"always"},
+        glock:{entry:3,dyn:1,mode:"always"}, triangle:{entry:3,dyn:2,mode:"always"} };
+  }},
+  { id:"kirakira", label:"みんなでキラキラ", apply:function(){
+      state.inst = {
+        triangle:{entry:1,dyn:1,mode:"always"}, bell:{entry:1,dyn:0,mode:"always"},
+        glock:{entry:1,dyn:1,mode:"always"}, xylo:{entry:1,dyn:1,mode:"always"} };
+  }},
+  { id:"kougo", label:"交互に鳴らす（8小節）",
+    desc:"鉄琴と木琴が2小節ずつ交代するよ。図のマスをタッチして変えることもできるよ。",
+    apply:function(){
+      state.introBars = 8;
+      state.inst = {
+        triangle:{entry:0,dyn:1,mode:"always"}, bell:{entry:0,dyn:0,mode:"always"},
+        glock:{entry:1,dyn:1,mode:"alt2"}, xylo:{entry:3,dyn:1,mode:"alt2"} };
+  }}
+];
+
+/* ================= audio ================= */
+var AC = null, master = null, verb = null;
+function ensureAudio(){
+  if(!AC){
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    AC = new Ctx();
+    var comp = AC.createDynamicsCompressor();
+    comp.threshold.value = -20; comp.knee.value = 18; comp.ratio.value = 8;
+    comp.attack.value = 0.003; comp.release.value = 0.24;
+    master = AC.createGain(); master.gain.value = 0.92;
+    master.connect(comp); comp.connect(AC.destination);
+    // gentle hall so the snow sparkles, kept low so layers stay clear
+    verb = AC.createConvolver();
+    var len = Math.floor(AC.sampleRate * 1.9);
+    var buf = AC.createBuffer(2, len, AC.sampleRate);
+    for(var ch=0; ch<2; ch++){
+      var d = buf.getChannelData(ch);
+      for(var i=0;i<len;i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 2.6);
+    }
+    verb.buffer = buf;
+    var wet = AC.createGain(); wet.gain.value = 0.16;
+    verb.connect(wet); wet.connect(master);
+    AC.onstatechange = function(){
+      if(AC.state === "interrupted" && playing) stopPlayback();
+    };
+  }
+  /* iPhoneでは電話やアプリ切り替えで "interrupted" になることがある */
+  if(AC.state === "suspended" || AC.state === "interrupted"){
+    var p = AC.resume();
+    if(p && p.catch) p.catch(function(){});
+  }
+  return AC;
+}
+/* 鳴り終わった音のノードは必ず切り離す。切り離さないと、リバーブへの
+   接続を通して音のたびにノードが溜まり続け、iPhoneのWebViewで
+   再生の途中に落ちる原因になる。 */
+var liveVoices = 0, MAX_VOICES = 160;
+function disconnectAll(nodes){
+  nodes.forEach(function(n){ try{ n.disconnect(); }catch(e){} });
+}
+function out(dest, wetAmt){
+  var g = AC.createGain();
+  g.connect(dest || master);
+  if(wetAmt > 0){
+    var s = AC.createGain(); s.gain.value = wetAmt;
+    g.connect(s); s.connect(verb);
+    g._wetSend = s;
+  }
+  return g;
+}
+function tone(dest, freq, t, peak, decay, type, wetAmt){
+  if(liveVoices >= MAX_VOICES) return;
+  liveVoices++;
+  var o = AC.createOscillator(); o.type = type || "sine"; o.frequency.value = freq;
+  var g = AC.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(peak, t + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+  var outNode = out(dest, wetAmt || 0);
+  o.connect(g); g.connect(outNode);
+  var done = false;
+  o.onended = function(){
+    if(done) return; done = true; liveVoices--;
+    disconnectAll([o, g, outNode].concat(outNode._wetSend ? [outNode._wetSend] : []));
+  };
+  o.start(t); o.stop(t + decay + 0.05);
+}
+function noiseBurst(dest, t, peak, decay, filterType, freq, q){
+  if(liveVoices >= MAX_VOICES) return;
+  liveVoices++;
+  var len = Math.max(1, Math.floor(AC.sampleRate * decay));
+  var buf = AC.createBuffer(1, len, AC.sampleRate);
+  var d = buf.getChannelData(0);
+  for(var i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1 - i/len);
+  var src = AC.createBufferSource(); src.buffer = buf;
+  var f = AC.createBiquadFilter(); f.type = filterType; f.frequency.value = freq; f.Q.value = q || 0.8;
+  var g = AC.createGain();
+  g.gain.setValueAtTime(peak, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+  src.connect(f); f.connect(g); g.connect(dest || master);
+  var done = false;
+  src.onended = function(){
+    if(done) return; done = true; liveVoices--;
+    disconnectAll([src, f, g]);
+  };
+  src.start(t);
+}
+
+/* --- instrument voices: kept gentle, distinct, balanced --- */
+function playTriangle(dest, t, vel, ring){
+  var base = 4150, parts = [1, 1.51, 2.09, 2.94], gains = [1, .55, .3, .14];
+  var dur = ring || 2.4;
+  for(var i=0;i<parts.length;i++)
+    tone(dest, base*parts[i], t, 0.045*vel*gains[i], dur*(1 - i*0.16), "sine", 0.5);
+  noiseBurst(dest, t, 0.012*vel, 0.03, "highpass", 6000);
+}
+function playBell(dest, t, vel, long){
+  var hits = long ? [0,.05,.1,.16,.23] : [0,.028,.055];
+  for(var h=0; h<hits.length; h++){
+    var tt = t + hits[h], fall = 1 - h*0.16;
+    noiseBurst(dest, tt, 0.028*vel*fall, 0.09, "highpass", 6800);
+    tone(dest, 7400 + Math.random()*900, tt, 0.014*vel*fall, 0.16, "sine", 0.35);
+    tone(dest, 9800 + Math.random()*1200, tt, 0.008*vel*fall, 0.1, "sine", 0.35);
+  }
+}
+function playGlock(dest, t, freq, vel){
+  tone(dest, freq,        t, 0.105*vel, 2.1, "sine", 0.55);
+  tone(dest, freq*3.92,   t, 0.030*vel, 0.85, "sine", 0.4);
+  tone(dest, freq*9.24,   t, 0.007*vel, 0.3, "sine", 0.3);
+  noiseBurst(dest, t, 0.008*vel, 0.02, "bandpass", 5200, 1.2);
+}
+function playXylo(dest, t, freq, vel){
+  tone(dest, freq,      t, 0.17*vel, 0.42, "sine", 0.22);
+  tone(dest, freq*3.92, t, 0.028*vel, 0.12, "sine", 0.15);
+  tone(dest, freq*2,    t, 0.02*vel, 0.2, "triangle", 0.15);
+  noiseBurst(dest, t, 0.02*vel, 0.025, "lowpass", 2400);
+}
+/* 木琴は低いレ(D4)とラ(A4)の同時打ち。
+   2音でも全体が大きくなりすぎないよう、各音を少し弱めて鳴らす。 */
+function playXyloChord(dest, t, vel){
+  playXylo(dest, t, FREQ.D4, vel*0.72);
+  playXylo(dest, t, FREQ.A4, vel*0.64);
+}
+function playMelodyNote(dest, t, freq, dur){
+  if(liveVoices >= MAX_VOICES) return;
+  liveVoices++;
+  var o = AC.createOscillator(); o.type = "sine"; o.frequency.value = freq;
+  var o2 = AC.createOscillator(); o2.type = "triangle"; o2.frequency.value = freq*2;
+  var g2 = AC.createGain(); g2.gain.value = 0.16;
+  var vib = AC.createOscillator(); vib.frequency.value = 5.2;
+  var vibG = AC.createGain();
+  vibG.gain.setValueAtTime(0, t);
+  vibG.gain.linearRampToValueAtTime(freq*0.004, t + Math.min(0.35, dur*0.6));
+  vib.connect(vibG); vibG.connect(o.frequency);
+  var lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600;
+  var g = AC.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(0.21, t + 0.045);
+  g.gain.setValueAtTime(0.21, t + Math.max(0.05, dur - 0.09));
+  g.gain.linearRampToValueAtTime(0.0001, t + dur);
+  var outNode = out(dest, 0.5);
+  o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(outNode);
+  var done = false;
+  o.onended = function(){
+    if(done) return; done = true; liveVoices--;
+    disconnectAll([o, o2, vib, vibG, g2, lp, g, outNode]
+      .concat(outNode._wetSend ? [outNode._wetSend] : []));
+  };
+  o.start(t); o2.start(t); vib.start(t);
+  o.stop(t+dur+0.05); o2.stop(t+dur+0.05); vib.stop(t+dur+0.05);
+}
+
+/* 試し聞き・単音も専用の出口を通す。連打しても前の音を止めてから
+   鳴らすので、音が重なって溜まらない。AudioContextは最初に1つ作るだけ。 */
+var previewSession = null;
+function stopPreview(){
+  if(!previewSession) return;
+  var s = previewSession; previewSession = null;
+  try{
+    s.gain.cancelScheduledValues(AC.currentTime);
+    s.gain.setTargetAtTime(0.0001, AC.currentTime, 0.02);
+    setTimeout(function(){ try{ s.disconnect(); }catch(e){} }, 180);
+  }catch(e){ try{ s.disconnect(); }catch(e2){} }
+}
+function beginPreview(){
+  ensureAudio();
+  stopPreview();
+  previewSession = AC.createGain();
+  previewSession.gain.value = 1;
+  previewSession.connect(master);
+  return previewSession;
+}
+function playPreviewNote(freq, dur){
+  try{
+    var dest = beginPreview();
+    playMelodyNote(dest, AC.currentTime + 0.03, freq, dur);
+  }catch(e){ handlePlaybackError(); }
+}
+
+/* ================= playback engine ================= */
+var playing = null; // {kind, startAt, eighth, totalSteps, timer, raf, session, hitsByStep, lastStep}
+function eighthDur(){ return 60 / state.tempo / 2; }
+
+/* Does a part sound in this bar? globalBar counts from the start of the
+   intro (0-based) and keeps counting into the melody section, so an
+   alternating cycle (ならし方) continues without a break. */
+function soundsInBar(st, globalBar){
+  /* じぶんで選ぶ: the tapped 鳴る／休む pattern repeats with a period of
+     the intro length (4 or 8 bars), continuing into the melody */
+  if(st.mode === "manual" && st.pattern && st.pattern.length)
+    return !!st.pattern[globalBar % st.pattern.length];
+  if(st.entry === 0 || globalBar < st.entry - 1) return false;
+  if(!st.mode || st.mode === "always") return true;
+  var span = st.mode === "alt1" ? 1 : 2;
+  return ((globalBar - (st.entry - 1)) % (span*2)) < span;
+}
+function buildEvents(kind){
+  var events = [], hits = {};
+  function add(step, instId, fn){
+    events.push({ step:step, fn:fn });
+    if(instId){ (hits[step] = hits[step] || {})[instId] = true; }
+  }
+  /* One bar of the fixed accompaniment. Steps are eighth notes: 4 per bar.
+     globalBar is the bar's place counted from the intro start (entry and
+     alternation phase); stepBar is where it lands in this playback. */
+  function accompBar(globalBar, stepBar){
+    var base = stepBar*4;
+    INSTRUMENTS.forEach(function(inst){
+      var st = state.inst[inst.id];
+      if(!soundsInBar(st, globalBar)) return;
+      /* bars since this part entered; for じぶんで選ぶ the 2-bar blocks
+         start at even bars, so the glockenspiel set head (レ↑・ラ) and
+         the triangle strike land on the block's first bar */
+      var offset = st.mode === "manual" ? globalBar : globalBar - (st.entry - 1);
+      var dyn = DYN[st.dyn];
+      if(inst.id === "triangle"){
+        if(offset % 2 === 0){ /* struck every 2 bars, rings until the next strike;
+                                 in 1小節ずつ交代 the ring stops for the rest bar */
+          var ring = st.mode === "alt1" ? eighthDur()*4 : eighthDur()*8;
+          add(base, inst.id, function(d,t){ playTriangle(d,t,dyn, ring); });
+        }
+      } else if(inst.id === "bell"){
+        [0,2].forEach(function(s,i){
+          var vel = dyn * (i === 0 ? 1 : 0.82);
+          add(base+s, inst.id, function(d,t){ playBell(d,t,vel,false); });
+        });
+      } else if(inst.id === "glock"){
+        var seq = (offset % 2 === 0) /* head of the 2-bar set */
+          ? [[0,FREQ.D5,1],[2,FREQ.A4,.9]]                       /* レ↑ ラ */
+          : [[0,FREQ.A4,.95],[1,FREQ.G4,.8],[2,FREQ.A4,.95]];    /* ラ ソ ラ */
+        seq.forEach(function(n){
+          var vel = dyn * n[2], f = n[1];
+          add(base+n[0], inst.id, function(d,t){ playGlock(d,t,f,vel); });
+        });
+      } else { /* xylo: 低いレ＋ラを同時に、四分・八分・八分 */
+        [[0,1],[2,.85],[3,.9]].forEach(function(n){
+          var vel = dyn * n[1];
+          add(base+n[0], inst.id, function(d,t){ playXyloChord(d,t,vel); });
+        });
+      }
+    });
+  }
+  function melodyBar(globalBar, barIdx){
+    for(var beatInBar=0; beatInBar<2; beatInBar++){
+      var beat = state.melody[barIdx*2 + beatInBar];
+      if(!beat) continue;
+      var step = globalBar*4 + beatInBar*2;
+      if(beat.type === "quarter"){
+        (function(freq, step){
+          add(step, null, function(d,t){ playMelodyNote(d,t,freq, eighthDur()*1.85); });
+        })(noteById(beat.note).freq, step);
+      } else {
+        beat.notes.forEach(function(id, half){
+          if(!id) return;
+          (function(freq, step){
+            add(step, null, function(d,t){ playMelodyNote(d,t,freq, eighthDur()*0.92); });
+          })(noteById(id).freq, step + half);
+        });
+      }
+    }
+  }
+  var totalBars = 0, introBars = state.introBars, melodyBars = state.melodyBars;
+  if(kind === "intro"){
+    for(var b=0;b<introBars;b++) accompBar(b, b);
+    totalBars = introBars;
+  } else if(kind === "melody"){
+    /* global position continues from after the intro, cycle unbroken;
+       the accompaniment runs for the whole chosen melody length */
+    for(var b2=0;b2<melodyBars;b2++){ if(state.accomp) accompBar(introBars+b2, b2); melodyBar(b2, b2); }
+    totalBars = melodyBars;
+  } else { /* full: intro (4 or 8 bars) flows into the melody (4 or 8 bars) */
+    for(var b3=0;b3<introBars;b3++) accompBar(b3, b3);
+    for(var b4=0;b4<melodyBars;b4++){
+      accompBar(introBars+b4, introBars+b4);
+      melodyBar(introBars+b4, b4);
+    }
+    totalBars = introBars + melodyBars;
+  }
+  events.sort(function(a,b){ return a.step - b.step; });
+  return { events:events, hits:hits, totalSteps:totalBars*4 };
+}
+
+/* 再生は常に1つだけ。連打や再生中の操作で古いタイマー・rAFが残って
+   二重に鳴らないよう、再生ごとに番号を付け、番号が合わない
+   コールバックは何もしない。 */
+var playbackSeq = 0, startingPlayback = false, lastStartAt = 0;
+function handlePlaybackError(){
+  try{ stopPlayback(true); }catch(e){ playing = null; }
+  try{
+    clearHighlights(); updatePlayUI();
+    setStatus("音が止まっちゃった。もう一度ボタンを押してみてね。");
+  }catch(e){}
+}
+function startPlayback(kind){
+  if(startingPlayback) return;
+  /* ボタンの連打で再生を何度も作り直さない（0.3秒以内の再開始は無視） */
+  var nowMs = Date.now();
+  if(playing && nowMs - lastStartAt < 300) return;
+  startingPlayback = true;
+  try{
+    ensureAudio();
+    stopPreview();
+    stopPlayback(true);
+    if(kind === "full" && state.mode !== "intro") setMode("intro", true);
+    var built = buildEvents(kind);
+    var session = AC.createGain(); session.gain.value = 1; session.connect(master);
+    var id = ++playbackSeq;
+    var idx = 0;
+    var p = { id:id, kind:kind, startAt:AC.currentTime + 0.12, eighth:eighthDur(),
+              totalSteps:built.totalSteps, session:session, hits:built.hits,
+              lastStep:-1, timer:null, raf:null };
+    playing = p;
+    lastStartAt = nowMs;
+    /* 音は少し先までだけ用意する（全部を先に並べない）。
+       アプリを離れてタイマーが遅れたときは、過ぎた音を一度に
+       鳴らさずに飛ばして、今のところから続ける。 */
+    function schedule(){
+      if(!playing || playing.id !== id) return;
+      try{
+        var horizon = AC.currentTime + 0.18, made = 0;
+        while(idx < built.events.length && made < 64){
+          var ev = built.events[idx];
+          var t = p.startAt + ev.step * p.eighth;
+          if(t > horizon) break;
+          idx++;
+          if(t < AC.currentTime - 0.3) continue; /* 過ぎた音は飛ばす */
+          ev.fn(session, Math.max(t, AC.currentTime));
+          made++;
+        }
+        if(AC.currentTime > p.startAt + p.totalSteps*p.eighth + 1.4) stopPlayback();
+      }catch(e){ handlePlaybackError(); }
+    }
+    schedule();
+    if(playing && playing.id === id){
+      p.timer = setInterval(schedule, 40);
+      updatePlayUI();
+      tickUI();
+    }
+  }catch(e){
+    handlePlaybackError();
+  }finally{
+    startingPlayback = false;
+  }
+}
+function stopPlayback(silent){
+  playbackSeq++; /* 残っているコールバックを無効にする */
+  if(!playing) { if(!silent) updatePlayUI(); return; }
+  var p = playing; playing = null;
+  if(p.timer) clearInterval(p.timer);
+  if(p.raf) cancelAnimationFrame(p.raf);
+  var s = p.session;
+  try{
+    s.gain.cancelScheduledValues(AC.currentTime);
+    s.gain.setTargetAtTime(0.0001, AC.currentTime, 0.03);
+    setTimeout(function(){ try{ s.disconnect(); }catch(e){} }, 220);
+  }catch(e){ try{ s.disconnect(); }catch(e2){} }
+  clearHighlights();
+  updatePlayUI();
+  if(!silent) setStatus(defaultStatus());
+}
+function tickUI(){
+  var p = playing;
+  if(!p) return;
+  try{
+    var step = Math.floor((AC.currentTime - p.startAt) / p.eighth);
+    if(step !== p.lastStep && step >= 0 && step < p.totalSteps){
+      p.lastStep = step;
+      paintStep(step);
+    }
+  }catch(e){ handlePlaybackError(); return; }
+  if(playing && playing.id === p.id) p.raf = requestAnimationFrame(tickUI);
+}
+function paintStep(step){
+  var bar = Math.floor(step / 4), beat = Math.floor((step % 4) / 2);
+  var introBars = state.introBars;
+  var inIntro = playing.kind === "intro" ||
+                (playing.kind === "full" && bar < introBars);
+  // beat dots
+  var dots = document.querySelectorAll("#beats i");
+  dots.forEach(function(d,i){ d.classList.toggle("on", i === beat); });
+  // timeline bar highlight (the real intro bar, 1-4 or 1-8)
+  document.querySelectorAll(".tl-head .barcell").forEach(function(c){
+    c.classList.toggle("now", inIntro && +c.getAttribute("data-bar") === bar);
+  });
+  document.querySelectorAll(".tl-cell").forEach(function(c){
+    c.classList.toggle("now", inIntro && +c.getAttribute("data-bar") === bar);
+  });
+  // instrument glow
+  var hit = playing.hits[step] || {};
+  INSTRUMENTS.forEach(function(inst){
+    var card = document.getElementById("inst-" + inst.id);
+    if(card) card.classList.toggle("sounding", !!hit[inst.id]);
+  });
+  // melody column
+  var melBeat = (playing.kind === "melody") ? Math.floor(step/2)
+              : (playing.kind === "full" && bar >= introBars)
+                ? Math.floor((step - introBars*4)/2) : -1;
+  document.querySelectorAll(".cell").forEach(function(c){
+    c.classList.toggle("now", +c.getAttribute("data-beat") === melBeat);
+  });
+  // status + auto tab in full mode
+  if(inIntro){
+    setStatus("イントロ " + (bar+1) + "小節目（全部で" + introBars + "小節）");
+    if(playing.kind === "full" && state.mode !== "intro") setMode("intro", true);
+  } else if(playing.kind === "melody"){
+    setStatus("旋律 " + (bar+1) + "小節目（全部で" + state.melodyBars + "小節）" +
+              (state.accomp ? "（伴奏といっしょ）" : ""));
+  } else {
+    setStatus("歌・旋律が入ったよ！ " + (bar - introBars + 1) + "小節目（全部で" + state.melodyBars + "小節）");
+    if(state.mode !== "melody") setMode("melody", true);
+  }
+}
+function clearHighlights(){
+  document.querySelectorAll("#beats i.on, .tl-head .now, .tl-cell.now, .cell.now")
+    .forEach(function(el){ el.classList.remove("on"); el.classList.remove("now"); });
+  document.querySelectorAll(".inst.sounding").forEach(function(el){ el.classList.remove("sounding"); });
+}
+
+/* ================= UI helpers ================= */
+function $(id){ return document.getElementById(id); }
+function setStatus(msg){ $("statusText").textContent = msg; }
+function defaultStatus(){
+  return state.mode === "intro"
+    ? "小節のマスをタッチして、鳴らすところを選んでみよう。"
+    : "使える音を選んで、音を置いてみよう。";
+}
+function updatePlayUI(){
+  var btn = $("playBtn");
+  if(playing){
+    btn.textContent = "■ 止める";
+    btn.classList.add("playing");
+  } else {
+    btn.textContent = state.mode === "intro" ? "▶ イントロを聞く" : "▶ 伴奏と旋律を聞く";
+    btn.classList.remove("playing");
+  }
+  $("fullBtn").disabled = !!playing;
+  $("fullBtn2").disabled = !!playing;
+  /* 速さは再生中も変えられる（今の位置を保ったまま速さだけ変える） */
+}
+function setMode(mode, keepPlaying){
+  if(!keepPlaying && playing) stopPlayback();
+  state.mode = mode;
+  $("tab-intro").setAttribute("aria-selected", mode === "intro" ? "true" : "false");
+  $("tab-melody").setAttribute("aria-selected", mode === "melody" ? "true" : "false");
+  $("panel-intro").hidden = mode !== "intro";
+  $("panel-melody").hidden = mode !== "melody";
+  updatePlayUI();
+  if(!playing) setStatus(defaultStatus());
+}
+
+/* ================= render: intro ================= */
+function renderPresets(){
+  var box = $("presets"); box.innerHTML = "";
+  PRESETS.forEach(function(p){
+    var b = document.createElement("button");
+    b.className = "preset"; b.textContent = "♪ " + p.label;
+    b.addEventListener("click", function(){
+      p.apply(); renderIntroLength(); renderTimeline(); renderInstruments();
+      setStatus(p.desc || ("「" + p.label + "」を聞いてみよう。"));
+      startPlayback("intro");
+    });
+    box.appendChild(b);
+  });
+}
+function renderIntroLength(){
+  var box = $("introLen"); box.innerHTML = "";
+  var lab = document.createElement("span");
+  lab.className = "len-label"; lab.textContent = "イントロは";
+  box.appendChild(lab);
+  [4, 8].forEach(function(n){
+    var b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = n + "小節";
+    b.setAttribute("aria-pressed", state.introBars === n ? "true" : "false");
+    b.setAttribute("aria-label", "イントロは" + n + "小節");
+    b.addEventListener("click", function(){ setIntroBars(n); });
+    box.appendChild(b);
+  });
+  var note = document.createElement("p");
+  note.className = "len-note";
+  note.textContent = state.introBars === 8
+    ? "8小節は、4小節の伴奏を2回くり返すよ。後半（5〜8小節目）から入る楽器も選べるよ。"
+    : "8小節にすると、4小節の伴奏を2回くり返して、長く重なりを楽しめるよ。";
+  box.appendChild(note);
+}
+function setIntroBars(n){
+  if(state.introBars === n) return;
+  if(playing) stopPlayback(true);
+  state.introBars = n;
+  var adjusted = [], keptManual = false;
+  INSTRUMENTS.forEach(function(inst){
+    var st = state.inst[inst.id];
+    if(st.mode === "manual" && st.pattern){
+      /* じぶんで選んだパターンは、8→4は前半4小節を残し、
+         4→8は4小節パターンをくり返して広げる */
+      st.pattern = n === 4 ? st.pattern.slice(0, 4)
+                           : st.pattern.concat(st.pattern).slice(0, 8);
+      st.entry = derivedEntry(inst, st.pattern);
+      keptManual = true;
+    } else if(n === 4 && st.entry > 4){
+      /* parts that entered in bars 5-8 move to the last bar they can
+         enter in a 4-bar intro, and we say so out loud */
+      /* 鉄琴（2小節セットの頭）とトライアングルは3小節目へ */
+      st.entry = (inst.id === "triangle" || inst.id === "glock") ? 3 : 4;
+      adjusted.push(inst.name + "は" + st.entry + "小節目から");
+    }
+  });
+  renderIntroLength(); renderTimeline(); renderInstruments();
+  var msg = "イントロは" + n + "小節だよ。";
+  if(adjusted.length) msg += adjusted.join("、") + "入るようにしたよ。";
+  if(keptManual) msg += n === 4 ? "じぶんで選んだところは、前半の4小節を残したよ。"
+                                 : "じぶんで選んだところは、くり返して8小節に広げたよ。";
+  setStatus(msg + "聞いてみよう。");
+}
+/* ---- じぶんで選ぶ (tapping the timeline) ----
+   鈴と木琴は1小節ごと、鉄琴とトライアングルは2小節ブロック
+   （1〜2、3〜4、5〜6、7〜8小節目）でまとめて切り替える。
+   鉄琴の2小節セットと、トライアングルの「打って2小節響く」形を守るため。 */
+function isBlockInst(inst){ return inst.id === "glock" || inst.id === "triangle"; }
+function derivedEntry(inst, pattern){
+  for(var i=0;i<pattern.length;i++) if(pattern[i]) return i + 1;
+  return 0;
+}
+function patternFromCurrent(inst){
+  var st = state.inst[inst.id], pattern = [];
+  for(var b=0;b<state.introBars;b++) pattern.push(soundsInBar(st, b));
+  if(isBlockInst(inst)){
+    /* ブロックの頭にそろえる（トライアングルの1小節ずつ交代から
+       引き継いだときも、2小節響く形になるように） */
+    for(var s=0;s<pattern.length;s+=2) pattern[s+1] = pattern[s];
+  }
+  return pattern;
+}
+function previewSingleHit(inst){
+  try{
+    var dest = beginPreview();
+    var t = AC.currentTime + 0.03, dyn = DYN[state.inst[inst.id].dyn];
+    if(inst.id === "triangle") playTriangle(dest, t, dyn, eighthDur()*8);
+    else if(inst.id === "bell") playBell(dest, t, dyn, false);
+    else if(inst.id === "glock") playGlock(dest, t, FREQ.D5, dyn);
+    else playXyloChord(dest, t, dyn);
+  }catch(e){ handlePlaybackError(); }
+}
+function toggleTimelineCell(inst, barIdx, ev){
+  if(playing) stopPlayback(true);
+  var st = state.inst[inst.id];
+  /* 切り替える前のパターンを引き継いで、タッチしたところだけ変える */
+  var pattern = (st.mode === "manual" && st.pattern && st.pattern.length === state.introBars)
+    ? st.pattern.slice() : patternFromCurrent(inst);
+  var label, nowOn;
+  if(isBlockInst(inst)){
+    var start = barIdx - (barIdx % 2);
+    nowOn = !pattern[start];
+    pattern[start] = nowOn; pattern[start+1] = nowOn;
+    label = (start+1) + "〜" + (start+2) + "小節目";
+  } else {
+    nowOn = !pattern[barIdx];
+    pattern[barIdx] = nowOn;
+    label = (barIdx+1) + "小節目";
+  }
+  st.mode = "manual";
+  st.pattern = pattern;
+  st.entry = derivedEntry(inst, pattern);
+  renderTimeline(); renderInstruments();
+  if(ev && ev.detail === 0){ /* keyboard: keep focus on the same cell */
+    var cell = document.querySelector(
+      '.tl-cell[data-inst="' + inst.id + '"][data-bar="' + barIdx + '"]');
+    if(cell) cell.focus({ preventScroll:true });
+  }
+  setStatus(inst.name + "は" + label + (nowOn ? "に鳴るよ。" : "は休むよ。") +
+            "じぶんで選んだ形になったよ。");
+  if(nowOn) previewSingleHit(inst);
+}
+function renderTimeline(){
+  var tl = $("timeline"); tl.innerHTML = "";
+  /* 8 bars are shown as two stacked 4-bar rows so phones stay readable */
+  var chunks = state.introBars === 8 ? [[1,4],[5,8]] : [[1,4]];
+  chunks.forEach(function(range){
+    var chunk = document.createElement("div"); chunk.className = "tl-chunk";
+    if(chunks.length > 1){
+      var lab = document.createElement("div"); lab.className = "tl-chunk-label";
+      lab.textContent = range[0] + "〜" + range[1] + "小節目";
+      chunk.appendChild(lab);
+    }
+    var head = document.createElement("div"); head.className = "tl-head";
+    var headHtml = "<span></span>";
+    for(var n=range[0]; n<=range[1]; n++)
+      headHtml += '<span class="barcell" data-bar="' + (n-1) + '">' + n + "小節目</span>";
+    head.innerHTML = headHtml;
+    chunk.appendChild(head);
+    INSTRUMENTS.forEach(function(inst){
+      var row = document.createElement("div"); row.className = "tl-row";
+      var st = state.inst[inst.id];
+      var name = document.createElement("span"); name.className = "tl-name";
+      name.innerHTML = '<span class="dot" style="background:' + inst.color + '"></span>' + inst.name;
+      row.appendChild(name);
+      for(var b=range[0]; b<=range[1]; b++){
+        (function(barNum){
+          var on = soundsInBar(st, barNum - 1);
+          var cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "tl-cell " + (on ? "on" : "rest");
+          cell.setAttribute("data-bar", barNum - 1);
+          cell.setAttribute("data-inst", inst.id);
+          cell.setAttribute("aria-pressed", on ? "true" : "false");
+          cell.style.setProperty("--c", inst.color);
+          if(on){
+            cell.style.background = inst.color;
+            cell.style.setProperty("--on-ink", inst.id === "triangle" ? "#5a3d00" : "#ffffff");
+          }
+          cell.textContent = on ? "鳴る" : "休";
+          var where = isBlockInst(inst)
+            ? (barNum - ((barNum - 1) % 2)) + "〜" + (barNum - ((barNum - 1) % 2) + 1) + "小節目まとめて"
+            : barNum + "小節目";
+          cell.setAttribute("aria-label",
+            inst.name + " " + where + "は" + (on ? "鳴る" : "休む") +
+            "。タッチすると" + (on ? "休む" : "鳴る") + "に変わる");
+          cell.addEventListener("click", function(ev){
+            toggleTimelineCell(inst, barNum - 1, ev);
+          });
+          row.appendChild(cell);
+        })(b);
+      }
+      chunk.appendChild(row);
+    });
+    tl.appendChild(chunk);
+  });
+  var legend = document.createElement("div"); legend.className = "tl-legend";
+  legend.innerHTML =
+    '<span><span class="sw on">鳴る</span>鳴らす小節</span>' +
+    '<span><span class="sw rest">休</span>休む小節</span>';
+  tl.appendChild(legend);
+  var anyAltOrManual = INSTRUMENTS.some(function(inst){
+    var st = state.inst[inst.id];
+    return st.mode === "manual" || (st.entry !== 0 && st.mode && st.mode !== "always");
+  });
+  if(anyAltOrManual){
+    var note = document.createElement("p"); note.className = "tl-note";
+    note.textContent = "交代や、じぶんで選んだ鳴る／休むは、歌・旋律が入ってもそのまま続くよ。";
+    tl.appendChild(note);
+  }
+}
+function previewInstrument(id){
+  try{
+    if(playing) stopPlayback(true);
+    var dest = beginPreview();
+    var t = AC.currentTime + 0.03, e = eighthDur();
+    if(id === "triangle") playTriangle(dest, t, 1, e*8);
+    else if(id === "bell"){ playBell(dest, t, 1, false); playBell(dest, t + e*2, .82, false); }
+    else if(id === "glock"){
+      /* the fixed two bars: レ↑ ラ | ラ ソ ラ */
+      [[0,FREQ.D5],[2,FREQ.A4],[4,FREQ.A4],[5,FREQ.G4],[6,FREQ.A4]].forEach(function(n){
+        playGlock(dest, t + n[0]*e, n[1], .95);
+      });
+    }
+    else { /* 低いレ＋ラを同時に、四分・八分・八分 */
+      [0,2,3].forEach(function(step){
+        playXyloChord(dest, t + step*e, 1);
+      });
+    }
+  }catch(e){ handlePlaybackError(); }
+}
+function renderInstruments(){
+  var grid = $("instGrid"); grid.innerHTML = "";
+  INSTRUMENTS.forEach(function(inst){
+    var st = state.inst[inst.id];
+    var card = document.createElement("div");
+    card.className = "inst"; card.id = "inst-" + inst.id;
+    card.style.setProperty("--accent", inst.color);
+    var head = document.createElement("div"); head.className = "inst-head";
+    head.innerHTML =
+      '<span class="inst-icon" aria-hidden="true">' + ICONS[inst.id] + "</span>" +
+      '<div><div class="inst-name">' + inst.name + '</div><div class="inst-desc">' + inst.desc + "</div></div>" +
+      '<button class="try" aria-label="' + inst.name + 'を試しに聞く">試しに聞く</button>';
+    head.querySelector(".try").addEventListener("click", function(){ previewInstrument(inst.id); });
+    card.appendChild(head);
+
+    var strip = document.createElement("div"); strip.className = "score-strip";
+    var stripHtml = '<div class="ss-label">楽譜の音（決まっているよ）</div><div class="score-notes">';
+    inst.score.forEach(function(n){
+      stripHtml += n.bar ? '<span class="score-bar">|</span>'
+        : '<span class="score-note">' + n.t + "<small>" + n.s + "</small></span>";
+    });
+    if(inst.scoreRepeat) stripHtml += '<span class="score-repeat">' + inst.scoreRepeat + "</span>";
+    strip.innerHTML = stripHtml + "</div>";
+    card.appendChild(strip);
+
+    /* 鳴らす小節は図のタッチで選ぶ。カードには文字で見せるだけ */
+    var onBars = [];
+    for(var b=1;b<=state.introBars;b++) if(soundsInBar(st, b-1)) onBars.push(b);
+    var pat = document.createElement("div"); pat.className = "inst-pattern";
+    pat.textContent = onBars.length
+      ? "鳴る小節：" + onBars.join("・") + "小節目" + (st.mode === "manual" ? "（じぶんで選んだよ）" : "")
+      : "鳴る小節：なし" + (st.mode === "manual" ? "（じぶんで選んだよ）" : "");
+    card.appendChild(pat);
+
+    grid.appendChild(card);
+  });
+}
+
+/* ================= render: melody ================= */
+function allowedNotes(){ return NOTES.filter(function(n){ return state.allowed[n.id]; }); }
+function pruneMelody(){
+  var removed = false;
+  state.melody = state.melody.map(function(beat){
+    if(!beat) return null;
+    if(beat.type === "quarter"){
+      if(state.allowed[beat.note]) return beat;
+      removed = true; return null;
+    }
+    var notes = beat.notes.map(function(id){
+      if(id && !state.allowed[id]){ removed = true; return null; }
+      return id;
+    });
+    return (notes[0] || notes[1]) ? { type:"eighths", notes:notes } : null;
+  });
+  return removed;
+}
+function copyBeat(beat){
+  if(!beat) return null;
+  return beat.type === "quarter" ? q(beat.note)
+                                 : { type:"eighths", notes:beat.notes.slice() };
+}
+function renderMelodyLength(){
+  var box = $("melodyLen"); box.innerHTML = "";
+  var lab = document.createElement("span");
+  lab.className = "len-label"; lab.textContent = "旋律は";
+  box.appendChild(lab);
+  [4, 8].forEach(function(n){
+    var b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = n + "小節";
+    b.setAttribute("aria-pressed", state.melodyBars === n ? "true" : "false");
+    b.setAttribute("aria-label", "旋律は" + n + "小節");
+    b.addEventListener("click", function(){ setMelodyBars(n); });
+    box.appendChild(b);
+  });
+  var note = document.createElement("p");
+  note.className = "len-note";
+  note.textContent = state.melodyBars === 8
+    ? "8小節は、前半（1〜4小節目）と後半（5〜8小節目）のまとまりだよ。どちらの最後の拍も、休んでも音を入れてもいいよ。伴奏も8小節分続くよ。"
+    : "8小節にすると、4小節のまとまりを2つつなげて長く作れるよ。イントロの長さとは別々に選べるよ。";
+  box.appendChild(note);
+  $("lastBeatHint").textContent = state.melodyBars === 8
+    ? "点線のところ（4小節目と8小節目の最後の拍）は、休んでも音を入れてもいいよ。八分音符で置くと「音＋休み」になるよ。"
+    : "点線のところ（4小節目の最後の拍）は、休んでも音を入れてもいいよ。八分音符で置くと「音＋休み」になるよ。";
+}
+function setMelodyBars(n){
+  if(state.melodyBars === n) return;
+  if(playing) stopPlayback(true);
+  state.melodyBars = n;
+  var msg;
+  if(n === 8 && !state.melodySecondReady){
+    /* first time at 8 bars: the second half starts as a copy of the
+       first half, then can be changed freely */
+    for(var i=0;i<8;i++) state.melody[8+i] = copyBeat(state.melody[i]);
+    state.melodySecondReady = true;
+    msg = "旋律は8小節だよ。後半（5〜8小節目）には前半をコピーしたよ。自由に変えてね。";
+  } else if(n === 8){
+    msg = "旋律は8小節だよ。取っておいた後半（5〜8小節目）が戻ってきたよ。";
+  } else {
+    msg = "旋律は4小節だよ。" + (state.melodySecondReady
+      ? "後半は取っておくから、8小節に戻すとまた出てくるよ。" : "");
+  }
+  renderMelodyLength(); renderMelodyGrid();
+  setStatus(msg);
+}
+function renderNotePresets(){
+  var box = $("notePresets"); box.innerHTML = "";
+  NOTE_PRESETS.forEach(function(p){
+    var b = document.createElement("button");
+    b.className = "preset"; b.textContent = p.label;
+    b.addEventListener("click", function(){
+      if(playing) stopPlayback(true);
+      NOTES.forEach(function(n){ state.allowed[n.id] = p.notes.indexOf(n.id) >= 0; });
+      if(pruneMelody()) setStatus("使えなくなった音は休みになったよ。");
+      renderNoteChips(); renderMelodyGrid();
+    });
+    box.appendChild(b);
+  });
+}
+function renderRhythmTools(){
+  var box = $("rhythmTools"); box.innerHTML = "";
+  [{ id:"quarter", label:"四分音符で置く" },
+   { id:"eighth",  label:"慣れたら：八分音符2つで置く" }].forEach(function(tool){
+    var b = document.createElement("button");
+    b.className = "chip";
+    b.style.setProperty("--accent", "var(--violet)");
+    b.textContent = tool.label;
+    b.setAttribute("aria-pressed", state.rhythmTool === tool.id ? "true" : "false");
+    b.addEventListener("click", function(){
+      state.rhythmTool = tool.id;
+      renderRhythmTools(); renderMelodyGrid();
+    });
+    box.appendChild(b);
+  });
+}
+function renderNoteChips(){
+  var box = $("noteChips"); box.innerHTML = "";
+  NOTES.forEach(function(n){
+    var b = document.createElement("button");
+    b.className = "note-chip";
+    b.style.setProperty("--nc", n.color);
+    b.setAttribute("aria-pressed", state.allowed[n.id] ? "true" : "false");
+    b.setAttribute("aria-label", "使える音 " + n.name + (n.sub ? "（" + n.sub + "）" : ""));
+    b.innerHTML = '<span class="nm">' + n.name + '</span><span class="sub">' + (n.sub || "　") + "</span>";
+    b.addEventListener("click", function(){
+      if(playing) stopPlayback(true);
+      if(state.allowed[n.id]){
+        if(allowedNotes().length <= 2){ setStatus("使える音は2つ以上選んでね。"); return; }
+        state.allowed[n.id] = false;
+        if(pruneMelody()) setStatus("「" + n.name + "」の音は休みになったよ。");
+      } else {
+        state.allowed[n.id] = true;
+        playPreviewNote(n.freq, 0.55);
+      }
+      renderNoteChips(); renderMelodyGrid();
+    });
+    box.appendChild(b);
+  });
+}
+function renderMelodyGrid(){
+  var box = $("melodyGrid"); box.innerHTML = "";
+  var rows = allowedNotes().slice().reverse(); /* high on top */
+  /* 2 bars per system so cells stay big enough to tap on a phone;
+     at 8 bars the systems are grouped as 前半 (bars 1-4) and
+     後半 (bars 5-8), two stacked blocks */
+  var starts = state.melodyBars === 8 ? [0, 4, 8, 12] : [0, 4];
+  starts.forEach(function(startBeat){
+    if(state.melodyBars === 8 && (startBeat === 0 || startBeat === 8)){
+      var glab = document.createElement("div"); glab.className = "grid-group-label";
+      glab.textContent = startBeat === 0 ? "前半　1〜4小節目" : "後半　5〜8小節目";
+      box.appendChild(glab);
+    }
+    var sys = document.createElement("div"); sys.className = "grid-system";
+    var head = document.createElement("div"); head.className = "grid-head";
+    head.innerHTML = "<span></span>" +
+      '<span class="barlab">' + (startBeat/2 + 1) + '小節目</span>' +
+      '<span class="barlab">' + (startBeat/2 + 2) + "小節目</span>";
+    sys.appendChild(head);
+    rows.forEach(function(n){
+      var row = document.createElement("div"); row.className = "grid-row";
+      var lab = document.createElement("span");
+      lab.className = "row-lab"; lab.textContent = n.name;
+      lab.style.setProperty("--nc", n.color);
+      row.appendChild(lab);
+      for(var beatIdx=startBeat; beatIdx<startBeat+4; beatIdx++){
+        (function(beatIdx){
+          var wrap = document.createElement("div");
+          wrap.className = "beat-cell" + (beatIdx % 2 === 0 && beatIdx !== startBeat ? " bar-start" : "");
+          var beat = state.melody[beatIdx];
+          /* Last beat of each 4-bar phrase (bar 4, and bar 8 at 8 bars):
+             rest by default, but a note can go there too — a quarter
+             note, or an eighth note + rest. Its second eighth always
+             rests, so only the first half is tappable in eighth mode. */
+          var isLast = beatIdx % 8 === 7;
+          var split = isLast
+            ? ((beat && beat.type === "eighths") ||
+               (state.rhythmTool === "eighth" && !(beat && beat.type === "quarter")))
+            : (state.rhythmTool === "eighth" || (beat && beat.type === "eighths"));
+          var halves = split ? (isLast ? [0] : [0,1]) : [null];
+          halves.forEach(function(half){
+            var c = document.createElement("button");
+            var sel = beat && (beat.type === "quarter"
+              ? beat.note === n.id
+              : half !== null && beat.notes[half] === n.id);
+            c.className = "cell" + (sel ? " sel" : "") +
+              (isLast ? " last" : "") + (isLast && !beat ? " rest" : "");
+            c.style.setProperty("--nc", n.color);
+            c.setAttribute("data-beat", beatIdx);
+            c.textContent = sel && !(beat.type === "quarter" && half === 1) ? n.name
+              : (isLast && !beat ? "休" : "");
+            var aria = (Math.floor(beatIdx/2)+1) + "小節目 " + (beatIdx%2+1) + "拍目" +
+              (half === null ? "" : half === 0 ? "の前半" : "の後半") + "に " + n.name;
+            if(isLast) aria += "。最後の拍は休んでも音を入れてもいいよ" +
+              (split ? "。後半は休みだよ" : "");
+            c.setAttribute("aria-label", aria);
+            c.setAttribute("aria-pressed", sel ? "true" : "false");
+            c.addEventListener("click", function(){
+              if(playing) stopPlayback(true);
+              var cur = state.melody[beatIdx];
+              if(isLast){
+                /* the rhythm tool decides the shape: quarter note, or
+                   eighth note + rest. Tapping the same note in the
+                   same shape returns the beat to a rest; tapping it
+                   with the other tool changes its length. */
+                if(state.rhythmTool === "quarter"){
+                  if(cur && cur.type === "quarter" && cur.note === n.id){
+                    state.melody[beatIdx] = null;
+                  } else {
+                    state.melody[beatIdx] = q(n.id);
+                    playPreviewNote(n.freq, 0.5);
+                  }
+                } else {
+                  if(cur && cur.type === "eighths" && cur.notes[0] === n.id){
+                    state.melody[beatIdx] = null;
+                  } else {
+                    state.melody[beatIdx] = { type:"eighths", notes:[n.id, null] };
+                    playPreviewNote(n.freq, 0.35);
+                  }
+                }
+              } else if(state.rhythmTool === "quarter"){
+                if(cur && cur.type === "quarter" && cur.note === n.id){
+                  state.melody[beatIdx] = null;
+                } else {
+                  state.melody[beatIdx] = q(n.id);
+                  playPreviewNote(n.freq, 0.5);
+                }
+              } else {
+                var notes = !cur ? [null,null]
+                  : cur.type === "quarter" ? [cur.note, null]
+                  : cur.notes.slice();
+                if(notes[half] === n.id){
+                  notes[half] = null;
+                } else {
+                  notes[half] = n.id;
+                  playPreviewNote(n.freq, 0.35);
+                }
+                state.melody[beatIdx] = (notes[0] || notes[1])
+                  ? { type:"eighths", notes:notes } : null;
+              }
+              renderMelodyGrid();
+            });
+            wrap.appendChild(c);
+          });
+          if(isLast && split){
+            /* second eighth of the last beat: always a rest */
+            var restHalf = document.createElement("div");
+            restHalf.className = "cell rest last";
+            restHalf.setAttribute("data-beat", beatIdx);
+            restHalf.setAttribute("aria-hidden", "true");
+            restHalf.textContent = "休";
+            wrap.appendChild(restHalf);
+          }
+          row.appendChild(wrap);
+        })(beatIdx);
+      }
+      sys.appendChild(row);
+    });
+    box.appendChild(sys);
+  });
+}
+function generateMelody(){
+  var notes = allowedNotes();
+  var idx = Math.floor(notes.length/2);
+  var out = [];
+  function step(){
+    var move = [0,0,1,-1,1,-1,2,-2][Math.floor(Math.random()*8)];
+    idx = Math.max(0, Math.min(notes.length-1, idx + move));
+    return notes[idx].id;
+  }
+  /* one 4-bar phrase per 4 bars of chosen length; the walk continues
+     into the second phrase so they join smoothly. おまかせ keeps the
+     last beat of each phrase as a rest, as it starts out. */
+  var phrases = state.melodyBars / 4;
+  for(var p=0; p<phrases; p++){
+    for(var beatIdx=0; beatIdx<7; beatIdx++){
+      if(beatIdx === 6){
+        var re = notes.filter(function(n){ return n.id === "D4"; })[0];
+        out.push(q(re ? re.id : notes[0].id));
+      } else if(beatIdx > 0 && Math.random() < 0.14){
+        out.push(null);
+      } else if(state.rhythmTool === "eighth" && Math.random() < 0.3){
+        out.push({ type:"eighths", notes:[step(), step()] });
+      } else {
+        out.push(q(step()));
+      }
+    }
+    out.push(null); /* last beat of the phrase: rest (a note can be added after) */
+  }
+  if(state.melodyBars === 8){
+    state.melody = out;
+    state.melodySecondReady = true;
+  } else {
+    /* keep the stored second half untouched while making a 4-bar melody */
+    state.melody = out.concat(state.melody.slice(8));
+  }
+}
+
+/* ================= wiring ================= */
+$("tab-intro").addEventListener("click", function(){ setMode("intro"); });
+$("tab-melody").addEventListener("click", function(){ setMode("melody"); });
+$("toMelody").addEventListener("click", function(){
+  setMode("melody");
+  window.scrollTo({ top:0, behavior:"smooth" });
+});
+$("playBtn").addEventListener("click", function(){
+  if(playing) stopPlayback();
+  else startPlayback(state.mode);
+});
+$("fullBtn").addEventListener("click", function(){ startPlayback("full"); });
+$("fullBtn2").addEventListener("click", function(){ startPlayback("full"); });
+$("tempo").addEventListener("input", function(e){
+  state.tempo = +e.target.value;
+  $("bpm").textContent = "♩＝" + state.tempo;
+  if(playing && AC){
+    /* 再生中の速さ変更: 今どこまで進んだかを保って、残りの速さだけ変える */
+    try{
+      var pos = (AC.currentTime - playing.startAt) / playing.eighth;
+      playing.eighth = eighthDur();
+      playing.startAt = AC.currentTime - pos * playing.eighth;
+    }catch(err){ handlePlaybackError(); }
+  }
+});
+/* アプリを離れた・画面が隠れた・電話などで音が割り込まれたときは、
+   再生を止めて、戻ったときにまた押せる状態にする */
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden){ stopPreview(); if(playing) stopPlayback(); }
+});
+window.addEventListener("pagehide", function(){
+  stopPreview(); if(playing) stopPlayback(true);
+});
+$("genBtn").addEventListener("click", function(){
+  generateMelody(); renderMelodyGrid();
+  setStatus("新しい旋律ができたよ。聞いてみよう。");
+  startPlayback("melody");
+});
+$("clearBtn").addEventListener("click", function(){
+  if(playing) stopPlayback(true);
+  /* clear the melody in use (4 or 8 bars); a stored second half
+     stays kept while working at 4 bars */
+  var beats = state.melodyBars * 2;
+  for(var i=0;i<beats;i++) state.melody[i] = null;
+  renderMelodyGrid();
+  setStatus("ぜんぶ休みになったよ。音を置いてみよう。");
+});
+$("accSwitch").addEventListener("click", function(){
+  state.accomp = !state.accomp;
+  this.setAttribute("aria-checked", state.accomp ? "true" : "false");
+  if(playing && playing.kind === "melody") startPlayback("melody");
+});
+
+renderIntroLength();
+renderPresets();
+renderTimeline();
+renderInstruments();
+renderMelodyLength();
+renderNotePresets();
+renderNoteChips();
+renderRhythmTools();
+renderMelodyGrid();
+updatePlayUI();
+
+/* ================= falling snow ================= */
+(function(){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var cv = $("snow"), ctx = cv.getContext("2d"), flakes = [];
+  function resize(){
+    cv.width = window.innerWidth; cv.height = window.innerHeight;
+  }
+  resize(); window.addEventListener("resize", resize);
+  /* 雪は軽く: 数を減らし、描き直しは約30回/秒まで。再生の負荷と
+     重ならないようにし、画面が隠れている間は描かない */
+  for(var i=0;i<36;i++) flakes.push({
+    x:Math.random(), y:Math.random(), r:1+Math.random()*2.6,
+    sp:0.0007+Math.random()*0.0018, ph:Math.random()*Math.PI*2
+  });
+  var dark = window.matchMedia("(prefers-color-scheme: dark)");
+  var lastDraw = 0;
+  (function loop(t){
+    requestAnimationFrame(loop);
+    if(document.hidden || t - lastDraw < 33) return;
+    lastDraw = t;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.fillStyle = dark.matches ? "rgba(255,255,255,.75)" : "rgba(255,255,255,.9)";
+    flakes.forEach(function(f){
+      f.y += f.sp; if(f.y > 1.02){ f.y = -0.02; f.x = Math.random(); }
+      var x = (f.x + Math.sin(t/1600 + f.ph)*0.008) * cv.width;
+      ctx.beginPath(); ctx.arc(x, f.y*cv.height, f.r, 0, Math.PI*2); ctx.fill();
+    });
+  })(0);
+})();
+</script>
+</body>
+</html>
